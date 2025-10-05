@@ -1,63 +1,45 @@
-import react, { useEffect, useState } from "react";
+import react, { useEffect, useState, useMemo } from "react";
 import "./DataFetch.css";
+import ScrollDetector from "./ScrollDetector";
+import { fetchRecepieApi } from "../services/services"
+
 const DataFetch = () => {
-  //constant variables
-  const limit = 2;
+  // To show 5 items per page.
+  const limit = 5;
 
   //states
   const [fetchedData, setFetchedData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
+  const [page, setPage] = useState(0);
+
 
   useEffect(() => {
-    fetchApi();
-  }, []);
+    fetchApi()
+  }, [page]);
 
   const fetchApi = async () => {
-    try {
-      const res = await fetch(`https://dummyjson.com/recipes`);
-      const data = await res.json();
-      console.log(data.recipes);
-      setFetchedData(data.recipes);
-      setFilteredData(data.recipes.slice(0, 2));
-    } catch (error) {
-      console.log(error);
-    }
+    const data = await fetchRecepieApi({ limit, skip: page * limit });
+    data.recipes != null && 25 > fetchedData.length && setFetchedData([...fetchedData, ...data.recipes]);
   };
 
-  useEffect(() => {
-    function handleScrollEvent() {
-      if (window.innerHeight + window.scrollY >= document.body.offsetHeight) {
-        console.log("you're at the bottom of the page");
-
-        setFilteredData((prevData) => {
-          const start = prevData.length;
-          const end = start + limit;
-
-          if (start >= fetchedData.length) return prevData;
-
-          const nextItems = fetchedData.slice(start, end);
-          return [...prevData, ...nextItems];
-        });
-      }
-    }
-
-    window.addEventListener("scroll", handleScrollEvent);
-
-    return () => {
-      window.removeEventListener("scroll", handleScrollEvent);
-    };
-  }, [fetchedData]);
+  const onScrollToBottom = () => {
+    setPage((prevPage) => {
+      return prevPage + 1
+    })
+  }
 
   return (
-    <div className="recipes">
-      {filteredData.map((item) => (
-        <div key={item.id} className="recipe-item">
-          <h1>{item.name}</h1>
-          <p>{item.instructions}</p>
-          <img src={item.image} alt="" />
-        </div>
-      ))}
-    </div>
+    <ScrollDetector onScrollToBottom={onScrollToBottom}>
+      <div className="recipes">
+        {fetchedData.map((item) => (
+          <div key={item.id} className="recipe-item">
+            <h1>{item.name}</h1>
+            <p>{item.instructions}</p>
+            <img src={item.image} alt="" />
+          </div>
+        ))}
+      </div>
+    </ScrollDetector>
   );
 };
+
 export default DataFetch;
