@@ -1,0 +1,24 @@
+.recipe-item{
+ background-color:aliceblue;
+ margin:7px;
+ padding:10px;
+ border-radius:20px;
+ width: 50%;
+}
+.recipe-item img{
+    max-width:250px;
+    border-radius:10px;
+}
+
+.recipes{
+    
+    padding:15px;
+  
+}
+@media screen and (max-width:900px){
+    .recipes{
+    
+ 
+   
+}
+}
